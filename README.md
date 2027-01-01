@@ -1,7 +1,7 @@
 # autograd-from-scratch
 
 A small deep learning library written from scratch, built so you can see the
-gradients. This is **v4: tensor engine**.
+gradients. This is **v5: real datasets**.
 
 ## What it does
 
@@ -15,6 +15,9 @@ gradients. This is **v4: tensor engine**.
 - A live playground in the browser (FastAPI and a JavaScript canvas)
 - `Tensor`: NumPy autograd with broadcasting and matrix multiply
 - `TensorMLP` and softmax cross-entropy; the playground now trains on these
+- Iris, Wine, Breast Cancer, 8x8 digits and CSV upload
+- Train, validation and test splits, standardisation, PCA, confusion matrix,
+  precision and recall
 
 `Value` is plain Python, `Tensor` uses NumPy. PyTorch is used in tests only.
 
@@ -69,6 +72,24 @@ Use `--port 8001` if port 8000 is taken.
 - The time slider replays earlier epochs. Play continues from the latest one.
 - It holds one run in memory, so it is for use on your own computer.
 
+## Real datasets
+
+```bash
+python examples/real.py
+```
+
+Rows are split 60/20/20 into train, validation and test, class by class. Scaling
+and PCA are fitted on the training rows only. Choose settings by looking at
+validation scores, and look at the test score last.
+
+In the playground, the "PCA" and "Two features" views train on just those two
+numbers, so the boundary shows the whole model but accuracy can be lower than
+with all features.
+
+A CSV needs a header row, numeric feature columns and a target column with 2 to
+10 classes. Text feature columns are left out. Limits: 5,000 rows, 100 columns
+and about 2 MB. The file goes only to the server on your computer.
+
 ## Use
 
 ```python
@@ -101,7 +122,7 @@ each use.
 - [x] v2 MLP and training
 - [x] v3 Live playground
 - [x] v4 Tensor engine
-- [ ] v5 Real datasets
+- [x] v5 Real datasets
 - [ ] v6 Network X-ray
 - [ ] v7 Optimisation lab
 - [ ] v8 CNN and SIREN
