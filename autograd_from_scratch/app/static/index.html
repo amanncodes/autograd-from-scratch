@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Autograd playground</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <aside>
+    <h1>Autograd playground</h1>
+    <div class="buttons">
+      <button id="play">Play</button>
+      <button id="step">Step</button>
+      <button id="reset">Reset</button>
+    </div>
+
+    <h2>Applies at once</h2>
+    <label>Learning rate <output id="lr-out"></output>
+      <input id="lr" type="range" min="-2" max="0.4" step="0.05" value="-0.5">
+    </label>
+    <label>Batch size
+      <select id="batch_size">
+        <option>1</option><option>4</option><option>8</option>
+        <option selected>16</option><option>32</option><option>64</option>
+      </select>
+    </label>
+
+    <h2>Starts a new run</h2>
+    <label>Dataset
+      <select id="dataset" class="restart">
+        <option>moons</option><option>circles</option><option>xor</option>
+      </select>
+    </label>
+    <label>Hidden layers <output id="layers-out"></output>
+      <input id="layers" class="restart" type="range" min="1" max="3" value="2">
+    </label>
+    <label>Neurons per layer <output id="neurons-out"></output>
+      <input id="neurons" class="restart" type="range" min="1" max="16" value="8">
+    </label>
+    <label>Activation
+      <select id="activation" class="restart">
+        <option>tanh</option><option>relu</option>
+      </select>
+    </label>
+    <label>Noise <output id="noise-out"></output>
+      <input id="noise" class="restart" type="range" min="0" max="0.5" step="0.05" value="0.1">
+    </label>
+    <label class="inline"><input id="fixed" type="checkbox" checked> Fixed seed</label>
+    <label>Seed <input id="seed" class="restart" type="number" min="0" max="1000000" value="0"></label>
+
+    <h2>Click the plot to add a point</h2>
+    <label class="inline"><input type="radio" name="label" value="0" checked> <span class="dot zero"></span> Class 0</label>
+    <label class="inline"><input type="radio" name="label" value="1"> <span class="dot one"></span> Class 1</label>
+  </aside>
+
+  <main>
+    <p id="status" role="status"></p>
+    <div class="plots">
+      <canvas id="boundary" width="560" height="560" aria-label="Decision boundary"></canvas>
+      <div class="curves">
+        <canvas id="loss" width="420" height="272" aria-label="Loss curve"></canvas>
+        <canvas id="accuracy" width="420" height="272" aria-label="Accuracy curve"></canvas>
+      </div>
+    </div>
+    <label class="timeline">Time
+      <input id="time" type="range" min="0" max="0" value="0">
+    </label>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
