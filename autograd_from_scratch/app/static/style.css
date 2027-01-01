@@ -1,0 +1,23 @@
+* { box-sizing: border-box; }
+body { margin: 0; display: flex; flex-wrap: wrap; font: 14px system-ui, sans-serif; color: #1d2430; background: #f5f6f8; }
+aside { width: 250px; padding: 16px; background: #fff; border-right: 1px solid #dde0e6; min-height: 100vh; }
+h1 { font-size: 18px; margin: 0 0 12px; }
+h2 { font-size: 12px; text-transform: uppercase; color: #6b7382; margin: 18px 0 6px; }
+label { display: block; margin-bottom: 8px; }
+label.inline { display: flex; align-items: center; gap: 6px; }
+label input[type=range], label select, label input[type=number] { display: block; width: 100%; margin-top: 2px; }
+output { float: right; color: #6b7382; }
+.buttons { display: flex; gap: 6px; }
+button { flex: 1; padding: 7px; border: 1px solid #c3c8d2; border-radius: 6px; background: #fff; cursor: pointer; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.zero { background: #2563eb; }
+.one { background: #ea580c; }
+main { flex: 1; min-width: 320px; padding: 16px; }
+#status { margin: 0 0 10px; min-height: 20px; }
+#status.error { color: #b91c1c; }
+.plots { display: flex; flex-wrap: wrap; gap: 16px; }
+.curves { display: flex; flex-direction: column; gap: 16px; }
+canvas { background: #fff; border: 1px solid #dde0e6; border-radius: 8px; max-width: 100%; height: auto; }
+#boundary { cursor: crosshair; }
+.timeline { display: flex; gap: 10px; align-items: center; margin-top: 12px; max-width: 996px; }
+.timeline input { flex: 1; }
