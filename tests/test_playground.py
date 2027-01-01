@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from autograd_from_scratch.app.server import create_app
 from autograd_from_scratch.app.session import MAX_POINTS, Session
-from autograd_from_scratch.nn import MLP
+from autograd_from_scratch.nn import MLP, TensorMLP
 from autograd_from_scratch.viz.boundary import copy_weights, logits, probability_grid
 
 
@@ -20,10 +20,12 @@ def client():
 
 @pytest.mark.parametrize("activation", ["tanh", "relu"])
 def test_numpy_predictions_match_the_engine(activation):
+    tensor_model = TensorMLP(2, [5, 4, 1], activation=activation, seed=2)
     model = MLP(2, [5, 4, 1], activation=activation, seed=2)
     inputs = [[0.3, -0.7], [1.5, 2.0], [-1.0, 0.1]]
     expected = [model(x).data for x in inputs]
     assert logits(copy_weights(model), inputs) == pytest.approx(expected)
+    assert logits(copy_weights(tensor_model), inputs) == pytest.approx(expected)
 
 
 def test_grid_shape_and_range():
