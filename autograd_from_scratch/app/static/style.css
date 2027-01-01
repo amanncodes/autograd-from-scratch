@@ -21,3 +21,15 @@ canvas { background: #fff; border: 1px solid #dde0e6; border-radius: 8px; max-wi
 #boundary { cursor: crosshair; }
 .timeline { display: flex; gap: 10px; align-items: center; margin-top: 12px; max-width: 996px; }
 .timeline input { flex: 1; }
+[hidden] { display: none !important; }
+figure { margin: 0; max-width: 100%; }
+figcaption { margin-bottom: 4px; color: #6b7382; max-width: 560px; }
+#legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; max-width: 560px; }
+#legend span { display: flex; align-items: center; gap: 5px; }
+section { margin-top: 8px; overflow-x: auto; }
+table { border-collapse: collapse; background: #fff; }
+th, td { border: 1px solid #dde0e6; padding: 4px 9px; text-align: right; }
+th { font-weight: 600; background: #f0f2f5; }
+td.hit { background: #dcfce7; }
+td.miss { background: #fee2e2; }
+#test { flex: none; margin-top: 10px; padding: 7px 14px; }
