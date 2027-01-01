@@ -153,6 +153,19 @@ class Value:
         out._backward = _backward
         return out
 
+    def softplus(self):
+        """log(1 + e**x), computed without overflow. Its slope is sigmoid(x)."""
+        x = self.data
+        tail = math.exp(-abs(x))
+        out = Value(max(x, 0.0) + math.log1p(tail), (self,), "softplus")
+
+        def _backward():
+            sigmoid = 1.0 / (1.0 + tail) if x >= 0 else tail / (1.0 + tail)
+            self.grad += sigmoid * out.grad
+
+        out._backward = _backward
+        return out
+
     # Backpropagation
 
     def topological_order(self):
