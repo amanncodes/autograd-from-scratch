@@ -1,6 +1,6 @@
 """autograd-from-scratch: a small autograd engine you can watch."""
 
-from .engine import Value
+from .engine import Tensor, Value
 
-__all__ = ["Value"]
-__version__ = "0.3.0"
+__all__ = ["Value", "Tensor"]
+__version__ = "0.4.0"
