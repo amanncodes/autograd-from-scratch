@@ -24,6 +24,21 @@ def accuracy(model, inputs, labels, threshold=0.0):
     return correct / len(labels)
 
 
+def run_epoch(model, inputs, labels, order, optimiser, rng, batch_size, loss_fn):
+    """Shuffle order in place, take one step per mini-batch, return mean loss."""
+    rng.shuffle(order)
+    total = 0.0
+    for start in range(0, len(order), batch_size):
+        batch = order[start : start + batch_size]
+        outputs = [model(inputs[i]) for i in batch]
+        batch_loss = loss_fn(outputs, [labels[i] for i in batch])
+        optimiser.zero_grad()
+        batch_loss.backward()
+        optimiser.step()
+        total += batch_loss.data * len(batch)
+    return total / len(order)
+
+
 def train(
     model,
     inputs,
@@ -51,18 +66,10 @@ def train(
     order = list(range(len(labels)))
 
     for epoch in range(1, epochs + 1):
-        rng.shuffle(order)
-        total = 0.0
-        for start in range(0, len(order), batch_size):
-            batch = order[start : start + batch_size]
-            outputs = [model(inputs[i]) for i in batch]
-            batch_loss = loss_fn(outputs, [labels[i] for i in batch])
-            optimiser.zero_grad()
-            batch_loss.backward()
-            optimiser.step()
-            total += batch_loss.data * len(batch)
-
-        history.add(total / len(order), accuracy(model, inputs, labels, threshold))
+        mean_loss = run_epoch(
+            model, inputs, labels, order, optimiser, rng, batch_size, loss_fn
+        )
+        history.add(mean_loss, accuracy(model, inputs, labels, threshold))
         if on_epoch:
             on_epoch(epoch, history.loss[-1], history.accuracy[-1])
     return history
