@@ -19,6 +19,11 @@ def copy_weights(model):
 
 def logits(layers, inputs):
     """Network output for every row of inputs (single-output networks)."""
+    return raw_outputs(layers, inputs)[:, 0]
+
+
+def raw_outputs(layers, inputs):
+    """Every output of the network, as (rows, outputs)."""
     values = np.asarray(inputs, dtype=float)
     for weights, biases, activation in layers:
         values = values @ weights.T + biases
@@ -26,7 +31,7 @@ def logits(layers, inputs):
             values = np.tanh(values)
         elif activation == "relu":
             values = np.maximum(values, 0.0)
-    return values[:, 0]
+    return values
 
 
 def sigmoid(z):
@@ -39,10 +44,15 @@ def probability_grid(layers, bounds, size=60):
     bounds is (x_min, x_max, y_min, y_max). Row 0 is the lowest y. Each value
     is taken at the centre of its cell.
     """
+    points = grid_points(bounds, size)
+    return sigmoid(logits(layers, points)).reshape(size, size)
+
+
+def grid_points(bounds, size=60):
+    """Centres of a size x size grid over bounds, lowest row first."""
     x_min, x_max, y_min, y_max = bounds
     half = (np.arange(size) + 0.5) / size
     xs = x_min + half * (x_max - x_min)
     ys = y_min + half * (y_max - y_min)
     grid_x, grid_y = np.meshgrid(xs, ys)
-    points = np.column_stack([grid_x.ravel(), grid_y.ravel()])
-    return sigmoid(logits(layers, points)).reshape(size, size)
+    return np.column_stack([grid_x.ravel(), grid_y.ravel()])
