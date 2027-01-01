@@ -1,4 +1,4 @@
-# Check gradients against finite differences and against PyTorch.
+"""Check gradients against finite differences and against PyTorch."""
 
 import pytest
 
@@ -24,6 +24,13 @@ def _relu(x):
     return x.relu()
 
 
+def _softplus(x):
+    # torch tensors have no .softplus() method
+    if isinstance(x, Value):
+        return x.softplus()
+    return x.exp().log1p()
+
+
 # Each function works on both Values and torch tensors.
 CASES = {
     "add": (lambda a, b: a + b, [1.5, -2.0]),
@@ -43,6 +50,9 @@ CASES = {
     "relu_negative": (_relu, [-0.8]),
     "exp": (_exp, [1.2]),
     "log": (_log, [2.3]),
+    "softplus": (_softplus, [0.8]),
+    "softplus_zero": (_softplus, [0.0]),
+    "softplus_negative": (_softplus, [-3.0]),
     "reused": (lambda a: a * a + a, [1.4]),
     "neuron": (
         lambda x1, x2, w1, w2, b: _tanh(x1 * w1 + x2 * w2 + b),
