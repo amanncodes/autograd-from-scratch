@@ -1,7 +1,7 @@
 # autograd-from-scratch
 
 A small deep learning library written from scratch, built so you can see the
-gradients. This is **v2: MLP and training**.
+gradients. This is **v3: live playground**.
 
 ## What it does
 
@@ -12,6 +12,7 @@ gradients. This is **v2: MLP and training**.
 - `softplus`, for a cross-entropy that cannot overflow
 - `Neuron`, `Layer`, `MLP`, MSE and binary cross-entropy, mini-batch SGD
 - XOR, moons and circles datasets, with loss and accuracy curves
+- A live playground in the browser (FastAPI and a JavaScript canvas)
 
 The engine uses only the Python standard library. PyTorch is used in tests only.
 
@@ -42,6 +43,20 @@ To draw the graph, if Graphviz is installed:
 dot -Tpng worked_example.dot -o worked_example.png
 ```
 
+## Playground
+
+```bash
+python -m autograd_from_scratch.app
+```
+
+Open http://127.0.0.1:8000 and press Play. Press Ctrl+C in the terminal to stop.
+Use `--port 8001` if port 8000 is taken.
+
+- Learning rate and batch size apply to the run in progress.
+- Other controls start a new run, which also removes the points you added.
+- The time slider replays earlier epochs. Play continues from the latest one.
+- It holds one run in memory, so it is for use on your own computer.
+
 ## Use
 
 ```python
@@ -71,7 +86,7 @@ each use.
 
 - [x] v1 Scalar autograd
 - [x] v2 MLP and training
-- [ ] v3 Live playground
+- [x] v3 Live playground
 - [ ] v4 Tensor engine
 - [ ] v5 Real datasets
 - [ ] v6 Network X-ray
