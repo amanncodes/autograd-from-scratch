@@ -5,6 +5,7 @@ import random
 import numpy as np
 
 from ..data import DATASETS
+from ..nn.metrics import confusion_matrix, precision_recall
 from ..nn import SGD, TensorMLP, tensor_bce
 from ..train import run_tensor_epoch
 from ..viz.boundary import copy_weights, logits, probability_grid
@@ -63,6 +64,9 @@ class Session:
             raise Diverged
         self.epoch += 1
 
+    def advance(self):
+        self.step()
+
     def add_point(self, x, y, label):
         if len(self.labels) >= MAX_POINTS:
             raise ValueError(f"the playground holds at most {MAX_POINTS} points")
@@ -83,11 +87,22 @@ class Session:
         if not (np.isfinite(loss) and np.isfinite(grid).all()):
             self.diverged = True
             raise Diverged
+        matrix = confusion_matrix(labels, (z > 0).astype(int), 2)
+        precision, recall = precision_recall(matrix)
         return {
+            "kind": "synthetic",
+            "matrix": matrix.tolist(),
+            "precision": precision,
+            "recall": recall,
+            "classes": ["0", "1"],
+            "axes": ["x", "y"],
             "epoch": self.epoch,
             "loss": loss,
             "accuracy": float(np.mean((z > 0) == labels)),
-            "grid": np.round(grid, 3).tolist(),
+            "grid": {
+                "class": (grid > 0.5).astype(int).tolist(),
+                "sure": np.round(np.abs(grid - 0.5) * 2, 3).tolist(),
+            },
             "bounds": list(self.bounds),
             "points": [[x, y, t] for (x, y), t in zip(self.inputs, self.labels)],
             "parameters": sum(p.data.size for p in self.model.parameters()),
