@@ -1,0 +1,68 @@
+"""Mini-batch training for binary classification.
+
+With plain SGD the accuracy can dip for an epoch and recover. A lower learning
+rate gives smoother curves but needs more epochs.
+"""
+
+import random
+
+from ..nn import SGD, binary_cross_entropy, mse
+from .history import History
+
+# loss name -> (loss function, output above this means class 1)
+LOSSES = {
+    "bce": (binary_cross_entropy, 0.0),  # output is a logit
+    "mse": (mse, 0.5),  # output aims at 0 or 1
+}
+
+
+def accuracy(model, inputs, labels, threshold=0.0):
+    """Fraction of rows the model classifies correctly."""
+    correct = sum(
+        int(model(x).data > threshold) == y for x, y in zip(inputs, labels)
+    )
+    return correct / len(labels)
+
+
+def train(
+    model,
+    inputs,
+    labels,
+    epochs=50,
+    batch_size=16,
+    lr=0.1,
+    loss="bce",
+    seed=0,
+    on_epoch=None,
+):
+    """Train in place and return a History.
+
+    Each epoch shuffles the rows and takes one SGD step per mini-batch.
+    on_epoch(epoch, loss, accuracy) is called after every epoch.
+    """
+    if loss not in LOSSES:
+        raise ValueError(f"loss must be one of {sorted(LOSSES)}")
+    if batch_size < 1:
+        raise ValueError("batch_size must be at least 1")
+    loss_fn, threshold = LOSSES[loss]
+    optimiser = SGD(model.parameters(), lr)
+    rng = random.Random(seed)
+    history = History()
+    order = list(range(len(labels)))
+
+    for epoch in range(1, epochs + 1):
+        rng.shuffle(order)
+        total = 0.0
+        for start in range(0, len(order), batch_size):
+            batch = order[start : start + batch_size]
+            outputs = [model(inputs[i]) for i in batch]
+            batch_loss = loss_fn(outputs, [labels[i] for i in batch])
+            optimiser.zero_grad()
+            batch_loss.backward()
+            optimiser.step()
+            total += batch_loss.data * len(batch)
+
+        history.add(total / len(order), accuracy(model, inputs, labels, threshold))
+        if on_epoch:
+            on_epoch(epoch, history.loss[-1], history.accuracy[-1])
+    return history
