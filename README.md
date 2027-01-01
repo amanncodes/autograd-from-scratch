@@ -1,14 +1,17 @@
 # autograd-from-scratch
 
 A small deep learning library written from scratch, built so you can see the
-gradients. This is **v1: scalar autograd**.
+gradients. This is **v2: MLP and training**.
 
-## What v1 does
+## What it does
 
 - `Value`: add, subtract, multiply, divide, negate, constant powers
 - `tanh`, `relu`, `exp`, `log`
 - `backward()` using a loop-based topological sort
 - Text and Graphviz printouts with values and gradients
+- `softplus`, for a cross-entropy that cannot overflow
+- `Neuron`, `Layer`, `MLP`, MSE and binary cross-entropy, mini-batch SGD
+- XOR, moons and circles datasets, with loss and accuracy curves
 
 The engine uses only the Python standard library. PyTorch is used in tests only.
 
@@ -26,10 +29,11 @@ pip install -e ".[dev]"
 
 ```bash
 python examples/worked_example.py
-pytest
+python examples/train.py moons   # or xor, circles
+pytest                           # pytest -m "not slow" skips the long runs
 ```
 
-The PyTorch tests are skipped if PyTorch is not installed. v1 is only fully
+The PyTorch tests are skipped if PyTorch is not installed. The engine is only fully
 checked when they run and pass.
 
 To draw the graph, if Graphviz is installed:
@@ -66,7 +70,7 @@ each use.
 ## Roadmap
 
 - [x] v1 Scalar autograd
-- [ ] v2 MLP and training
+- [x] v2 MLP and training
 - [ ] v3 Live playground
 - [ ] v4 Tensor engine
 - [ ] v5 Real datasets
