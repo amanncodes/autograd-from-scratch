@@ -4,15 +4,18 @@ It keeps a single run in memory, so it is meant for one person on their own
 computer. Two browser tabs would share that run.
 """
 
+import csv
 import threading
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Optional
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from ..data import real
+from .real_session import RealSession
 from .session import Diverged, Session
 
 STATIC = Path(__file__).parent / "static"
@@ -28,12 +31,40 @@ class Rates(BaseModel):
 class Config(Rates):
     """Settings that start a new run."""
 
-    dataset: Literal["xor", "moons", "circles"] = "moons"
+    dataset: Literal[
+        "xor", "moons", "circles", "iris", "wine", "breast_cancer", "digits", "csv"
+    ] = "moons"
+    view: Literal["pair", "pca", "all"] = "pca"
+    x_feature: int = Field(0, ge=0, lt=real.MAX_COLUMNS)
+    y_feature: int = Field(1, ge=0, lt=real.MAX_COLUMNS)
+    target: Optional[str] = None
     layers: int = Field(2, ge=1, le=3)
-    neurons: int = Field(8, ge=1, le=16)
+    neurons: int = Field(8, ge=1, le=64)
     activation: Literal["tanh", "relu"] = "tanh"
     noise: float = Field(0.1, ge=0, le=0.5)
     seed: int = Field(0, ge=0, le=1_000_000)
+
+
+class Upload(BaseModel):
+    text: str = Field(min_length=1, max_length=2_000_000)
+
+
+def build(config, csv_text):
+    """Make the right kind of session for a Config."""
+    options = config.model_dump()
+    name, view = options.pop("dataset"), options.pop("view")
+    x, y = options.pop("x_feature"), options.pop("y_feature")
+    target = options.pop("target")
+    if name in ("xor", "moons", "circles"):
+        return Session(dataset=name, **options)
+    options.pop("noise")
+    if name == "csv":
+        if csv_text is None or target is None:
+            raise ValueError("upload a CSV file and choose a target column")
+        data = real.from_csv(csv_text, target)
+    else:
+        data = real.load(name)
+    return RealSession(data, view, x, y, **options)
 
 
 class Point(BaseModel):
@@ -45,7 +76,7 @@ class Point(BaseModel):
 def create_app():
     app = FastAPI(title="autograd-from-scratch playground")
     lock = threading.Lock()
-    state = {"session": Session()}
+    state = {"session": Session(), "csv": None}
     diverged = "Training diverged. Lower the learning rate and press Reset."
 
     def snapshot():
@@ -57,7 +88,10 @@ def create_app():
     @app.post("/api/reset")
     def reset(config: Config):
         with lock:
-            state["session"] = Session(**config.model_dump())
+            try:
+                state["session"] = build(config, state["csv"])
+            except ValueError as error:
+                raise HTTPException(400, str(error)) from None
             return snapshot()
 
     @app.post("/api/step")
@@ -66,7 +100,7 @@ def create_app():
             session = state["session"]
             session.lr, session.batch_size = rates.lr, rates.batch_size
             try:
-                session.step()
+                session.advance()
             except Diverged:
                 raise HTTPException(409, diverged) from None
             return snapshot()
@@ -74,11 +108,34 @@ def create_app():
     @app.post("/api/point")
     def point(new: Point):
         with lock:
+            if not isinstance(state["session"], Session):
+                raise HTTPException(400, "Points can be added to 2D toy data only.")
             try:
                 state["session"].add_point(new.x, new.y, new.label)
             except ValueError as error:
                 raise HTTPException(400, str(error)) from None
             return snapshot()
+
+    @app.post("/api/csv")
+    def upload(file: Upload):
+        with lock:
+            try:
+                columns = real.csv_columns(file.text)
+            except (ValueError, csv.Error) as error:
+                raise HTTPException(400, str(error)) from None
+            state["csv"] = file.text
+            return {"columns": columns}
+
+    @app.post("/api/test")
+    def test():
+        with lock:
+            session = state["session"]
+            if not isinstance(session, RealSession):
+                raise HTTPException(400, "Only real datasets have test rows.")
+            try:
+                return session.test_score()
+            except Diverged:
+                raise HTTPException(409, diverged) from None
 
     @app.get("/")
     def index():
