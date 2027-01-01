@@ -16,7 +16,7 @@ class Module:
 
     def zero_grad(self):
         for p in self.parameters():
-            p.grad = 0.0
+            p.grad = p.grad * 0.0  # a number or an array
 
 
 class Neuron(Module):
