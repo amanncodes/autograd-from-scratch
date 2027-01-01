@@ -1,7 +1,7 @@
 # autograd-from-scratch
 
 A small deep learning library written from scratch, built so you can see the
-gradients. This is **v3: live playground**.
+gradients. This is **v4: tensor engine**.
 
 ## What it does
 
@@ -13,8 +13,10 @@ gradients. This is **v3: live playground**.
 - `Neuron`, `Layer`, `MLP`, MSE and binary cross-entropy, mini-batch SGD
 - XOR, moons and circles datasets, with loss and accuracy curves
 - A live playground in the browser (FastAPI and a JavaScript canvas)
+- `Tensor`: NumPy autograd with broadcasting and matrix multiply
+- `TensorMLP` and softmax cross-entropy; the playground now trains on these
 
-The engine uses only the Python standard library. PyTorch is used in tests only.
+`Value` is plain Python, `Tensor` uses NumPy. PyTorch is used in tests only.
 
 ## Setup
 
@@ -41,6 +43,16 @@ To draw the graph, if Graphviz is installed:
 
 ```bash
 dot -Tpng worked_example.dot -o worked_example.png
+```
+
+## Two engines
+
+`Value` works on one number at a time and keeps the maths visible. `Tensor` does
+the same chain rule on whole arrays. Started from the same weights, they reach
+the same result. Compare their speed with:
+
+```bash
+python examples/benchmark.py
 ```
 
 ## Playground
@@ -79,7 +91,8 @@ each use.
 
 ## Limits
 
-- One number at a time, so it is slow for large networks. Tensors arrive in v4.
+- `Value` is slow for large networks; use `Tensor` and `TensorMLP` for those.
+- `@` takes 2D tensors only.
 - The exponent in `x ** n` must be a plain number.
 
 ## Roadmap
@@ -87,7 +100,7 @@ each use.
 - [x] v1 Scalar autograd
 - [x] v2 MLP and training
 - [x] v3 Live playground
-- [ ] v4 Tensor engine
+- [x] v4 Tensor engine
 - [ ] v5 Real datasets
 - [ ] v6 Network X-ray
 - [ ] v7 Optimisation lab
