@@ -5,8 +5,8 @@ import random
 import numpy as np
 
 from ..data import DATASETS
-from ..nn import MLP, SGD, binary_cross_entropy
-from ..train import run_epoch
+from ..nn import SGD, TensorMLP, tensor_bce
+from ..train import run_tensor_epoch
 from ..viz.boundary import copy_weights, logits, probability_grid
 
 MAX_POINTS = 400
@@ -33,7 +33,7 @@ class Session:
         self.seed = seed
         self.inputs, self.labels = DATASETS[dataset](n=100, noise=noise, seed=seed)
         self.order = list(range(len(self.labels)))
-        self.model = MLP(2, [neurons] * layers + [1], activation, seed=seed)
+        self.model = TensorMLP(2, [neurons] * layers + [1], activation, seed=seed)
         self.rng = random.Random(seed)
         self.epoch = 0
         self.diverged = False
@@ -46,8 +46,9 @@ class Session:
         if self.diverged:
             raise Diverged
         optimiser = SGD(self.model.parameters(), self.lr)
-        try:
-            run_epoch(
+        # A run that blows up is reported below, so NumPy need not warn too.
+        with np.errstate(over="ignore", invalid="ignore"):
+            run_tensor_epoch(
                 self.model,
                 self.inputs,
                 self.labels,
@@ -55,12 +56,9 @@ class Session:
                 optimiser,
                 self.rng,
                 self.batch_size,
-                binary_cross_entropy,
+                tensor_bce,
             )
-        except OverflowError:
-            self.diverged = True
-            raise Diverged from None
-        if not np.isfinite([p.data for p in self.model.parameters()]).all():
+        if not all(np.isfinite(p.data).all() for p in self.model.parameters()):
             self.diverged = True
             raise Diverged
         self.epoch += 1
@@ -92,5 +90,5 @@ class Session:
             "grid": np.round(grid, 3).tolist(),
             "bounds": list(self.bounds),
             "points": [[x, y, t] for (x, y), t in zip(self.inputs, self.labels)],
-            "parameters": len(self.model.parameters()),
+            "parameters": sum(p.data.size for p in self.model.parameters()),
         }
