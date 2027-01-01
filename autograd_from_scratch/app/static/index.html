@@ -31,34 +31,60 @@
     <label>Dataset
       <select id="dataset" class="restart">
         <option>moons</option><option>circles</option><option>xor</option>
+        <option value="iris">Iris</option><option value="wine">Wine</option>
+        <option value="breast_cancer">Breast Cancer</option>
+        <option value="digits">Digits 8x8</option><option value="csv">My CSV file</option>
       </select>
     </label>
+    <div id="csv-controls" hidden>
+      <label>CSV file <input id="file" type="file" accept=".csv,text/csv"></label>
+      <label>Column to predict <select id="target" class="restart"></select></label>
+    </div>
+    <div id="view-controls" hidden>
+      <label>View
+        <select id="view" class="restart">
+          <option value="pca">PCA: 2 components</option>
+          <option value="pair">Two features</option>
+          <option value="all">All features (no plot)</option>
+        </select>
+      </label>
+      <div id="pair-controls" hidden>
+        <label>X feature <select id="x_feature" class="restart"></select></label>
+        <label>Y feature <select id="y_feature" class="restart"></select></label>
+      </div>
+    </div>
     <label>Hidden layers <output id="layers-out"></output>
       <input id="layers" class="restart" type="range" min="1" max="3" value="2">
     </label>
     <label>Neurons per layer <output id="neurons-out"></output>
-      <input id="neurons" class="restart" type="range" min="1" max="16" value="8">
+      <input id="neurons" class="restart" type="range" min="1" max="64" value="8">
     </label>
     <label>Activation
       <select id="activation" class="restart">
         <option>tanh</option><option>relu</option>
       </select>
     </label>
-    <label>Noise <output id="noise-out"></output>
+    <label id="noise-control">Noise <output id="noise-out"></output>
       <input id="noise" class="restart" type="range" min="0" max="0.5" step="0.05" value="0.1">
     </label>
     <label class="inline"><input id="fixed" type="checkbox" checked> Fixed seed</label>
     <label>Seed <input id="seed" class="restart" type="number" min="0" max="1000000" value="0"></label>
 
-    <h2>Click the plot to add a point</h2>
-    <label class="inline"><input type="radio" name="label" value="0" checked> <span class="dot zero"></span> Class 0</label>
-    <label class="inline"><input type="radio" name="label" value="1"> <span class="dot one"></span> Class 1</label>
+    <div id="point-controls">
+      <h2>Click the plot to add a point</h2>
+      <label class="inline"><input type="radio" name="label" value="0" checked> <span class="dot zero"></span> Class 0</label>
+      <label class="inline"><input type="radio" name="label" value="1"> <span class="dot one"></span> Class 1</label>
+    </div>
   </aside>
 
   <main>
     <p id="status" role="status"></p>
     <div class="plots">
-      <canvas id="boundary" width="560" height="560" aria-label="Decision boundary"></canvas>
+      <figure id="plot">
+        <figcaption id="axes"></figcaption>
+        <canvas id="boundary" width="560" height="560" aria-label="Decision boundary"></canvas>
+        <div id="legend"></div>
+      </figure>
       <div class="curves">
         <canvas id="loss" width="420" height="272" aria-label="Loss curve"></canvas>
         <canvas id="accuracy" width="420" height="272" aria-label="Accuracy curve"></canvas>
@@ -67,6 +93,15 @@
     <label class="timeline">Time
       <input id="time" type="range" min="0" max="0" value="0">
     </label>
+    <section>
+      <h2 id="scores-title">Confusion matrix</h2>
+      <p id="split"></p>
+      <table id="matrix"></table>
+      <div id="test-controls" hidden>
+        <button id="test">Score on test rows</button>
+        <p id="test-result" role="status"></p>
+      </div>
+    </section>
   </main>
   <script src="/static/app.js"></script>
 </body>
