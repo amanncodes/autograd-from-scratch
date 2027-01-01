@@ -1,4 +1,4 @@
 from .history import History
-from .trainer import accuracy, train
+from .trainer import accuracy, run_epoch, train
 
-__all__ = ["History", "train", "accuracy"]
+__all__ = ["History", "train", "accuracy", "run_epoch"]
