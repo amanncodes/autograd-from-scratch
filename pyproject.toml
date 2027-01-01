@@ -4,16 +4,20 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "autograd-from-scratch"
-version = "0.2.0"
+version = "0.3.0"
 description = "A small autograd engine written from scratch, built so you can see the gradients."
 requires-python = ">=3.9"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest", "torch", "numpy", "matplotlib"]
+app = ["fastapi", "uvicorn", "numpy"]
+dev = ["pytest", "torch", "numpy", "matplotlib", "fastapi", "uvicorn", "httpx"]
 
 [tool.setuptools.packages.find]
 include = ["autograd_from_scratch*"]
+
+[tool.setuptools.package-data]
+"autograd_from_scratch.app" = ["static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
