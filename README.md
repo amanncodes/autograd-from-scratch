@@ -1,0 +1,76 @@
+# autograd-from-scratch
+
+A small deep learning library written from scratch, built so you can see the
+gradients. This is **v1: scalar autograd**.
+
+## What v1 does
+
+- `Value`: add, subtract, multiply, divide, negate, constant powers
+- `tanh`, `relu`, `exp`, `log`
+- `backward()` using a loop-based topological sort
+- Text and Graphviz printouts with values and gradients
+
+The engine uses only the Python standard library. PyTorch is used in tests only.
+
+## Setup
+
+Python 3.9 or newer (PyTorch may need a newer one).
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+```
+
+## Try it
+
+```bash
+python examples/worked_example.py
+pytest
+```
+
+The PyTorch tests are skipped if PyTorch is not installed. v1 is only fully
+checked when they run and pass.
+
+To draw the graph, if Graphviz is installed:
+
+```bash
+dot -Tpng worked_example.dot -o worked_example.png
+```
+
+## Use
+
+```python
+from autograd_from_scratch import Value
+
+x = Value(0.5)
+y = (x * 3 - 1).tanh()
+y.backward()
+print(y.data, x.grad)
+```
+
+## How backward() works
+
+1. Sort the graph so that every node comes after its parents.
+2. Set the output's gradient to 1.
+3. Walk the list in reverse, applying each node's local chain rule.
+
+Gradients are added with `+=`, because a value used twice receives a share from
+each use.
+
+## Limits
+
+- One number at a time, so it is slow for large networks. Tensors arrive in v4.
+- The exponent in `x ** n` must be a plain number.
+
+## Roadmap
+
+- [x] v1 Scalar autograd
+- [ ] v2 MLP and training
+- [ ] v3 Live playground
+- [ ] v4 Tensor engine
+- [ ] v5 Real datasets
+- [ ] v6 Network X-ray
+- [ ] v7 Optimisation lab
+- [ ] v8 CNN and SIREN
+- [ ] v9 Shareable product
