@@ -7,6 +7,10 @@ def copy_weights(model):
     """One (weights, biases, activation) triple per layer."""
     layers = []
     for layer in model.layers:
+        if hasattr(layer, "weight"):  # tensor layer, stored as (n_in, n_out)
+            weights = layer.weight.data.T.copy()
+            layers.append((weights, layer.bias.data.copy(), layer.activation))
+            continue
         weights = np.array([[w.data for w in n.weights] for n in layer.neurons])
         biases = np.array([n.bias.data for n in layer.neurons])
         layers.append((weights, biases, layer.neurons[0].activation))
