@@ -64,12 +64,12 @@ python examples/benchmark.py
 python -m autograd_from_scratch.app
 ```
 
-Open http://127.0.0.1:8000 and press Play. Press Ctrl+C in the terminal to stop.
+Open http://127.0.0.1:8000 and press Start learning. Press Ctrl+C in the terminal to stop.
 Use `--port 8001` if port 8000 is taken.
 
-- Learning rate and batch size apply to the run in progress.
+- Learning speed and batch size apply to the run in progress.
 - Other controls start a new run, which also removes the points you added.
-- The time slider replays earlier epochs. Play continues from the latest one.
+- The Rewind slider replays earlier rounds. Continue carries on from the latest one.
 - It holds one run in memory, so it is for use on your own computer.
 
 ## Real datasets
@@ -82,7 +82,7 @@ Rows are split 60/20/20 into train, validation and test, class by class. Scaling
 and PCA are fitted on the training rows only. Choose settings by looking at
 validation scores, and look at the test score last.
 
-In the playground, the "PCA" and "Two features" views train on just those two
+In the playground, the "2D summary (PCA)" and "Two measurements" views train on just those two
 numbers, so the boundary shows the whole model but accuracy can be lower than
 with all features.
 
