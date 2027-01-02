@@ -16,9 +16,11 @@ from pydantic import BaseModel, Field
 
 from ..data import real
 from ..viz import xray
+from .digits import DigitReader
 from .lab import Lab, LabConfig
 from .real_session import RealSession
 from .session import Diverged, Session
+from .siren_lab import SirenLab
 
 STATIC = Path(__file__).parent / "static"
 
@@ -49,6 +51,16 @@ class Config(Rates):
 
 class Look(BaseModel):
     layer: int = Field(0, ge=0, le=8)
+
+
+class Drawing(BaseModel):
+    pixels: list[float] = Field(min_length=784, max_length=78_400)
+    centre: bool = True
+
+
+class Redraw(BaseModel):
+    target: Literal["face", "rings", "checks", "curve", "custom"] = "face"
+    pixels: Optional[list[float]] = Field(None, max_length=2304)
 
 
 class Upload(BaseModel):
@@ -82,7 +94,7 @@ class Point(BaseModel):
 def create_app():
     app = FastAPI(title="autograd-from-scratch playground")
     lock = threading.Lock()
-    state = {"session": Session(), "csv": None, "lab": None}
+    state = {"session": Session(), "csv": None, "lab": None, "digits": None, "siren": None}
     diverged = "Training diverged. Lower the learning rate and press Reset."
 
     def snapshot():
@@ -174,6 +186,40 @@ def create_app():
             if state["lab"] is None:
                 raise HTTPException(400, "Start the lab first.")
             return state["lab"].landscapes()
+
+    def reader():
+        if state["digits"] is None:
+            state["digits"] = DigitReader()
+        return state["digits"]
+
+    @app.post("/api/digit")
+    def read_digit(drawing: Drawing):
+        if int(len(drawing.pixels) ** 0.5) ** 2 != len(drawing.pixels):
+            raise HTTPException(400, "The drawing must be square.")
+        with lock:
+            return reader().read(drawing.pixels, drawing.centre)
+
+    @app.get("/api/digit/sample/{index}")
+    def sample_digit(index: int):
+        with lock:
+            return reader().sample(index)
+
+    @app.post("/api/siren/reset")
+    def siren_reset(request: Redraw):
+        with lock:
+            try:
+                state["siren"] = SirenLab(request.target, request.pixels)
+            except ValueError as error:
+                raise HTTPException(400, str(error)) from None
+            return state["siren"].snapshot()
+
+    @app.post("/api/siren/step")
+    def siren_step():
+        with lock:
+            if state["siren"] is None:
+                raise HTTPException(400, "Choose a picture first.")
+            state["siren"].advance()
+            return state["siren"].snapshot()
 
     @app.get("/")
     def index():
