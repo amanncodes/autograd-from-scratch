@@ -13,10 +13,15 @@
       <h1>Watch a neural network learn</h1>
       <p>A small "brain", written from scratch in Python, practises telling coloured dots apart. Press <b>Start learning</b> and watch the background change as it gets better.</p>
     </div>
-    <button id="help-open" type="button">How it works</button>
+    <nav aria-label="Views">
+      <button type="button" data-view="learn" aria-pressed="true">Watch it learn</button>
+      <button type="button" data-view="inside" aria-pressed="false">Look inside</button>
+      <button type="button" data-view="steps" aria-pressed="false">Step by step</button>
+      <button id="help-open" type="button">How it works</button>
+    </nav>
   </header>
 
-  <main>
+  <main data-view="learn">
     <section class="card controls" aria-label="Controls">
       <div class="actions">
         <button id="play" class="primary" type="button">Start learning</button>
@@ -56,7 +61,7 @@
         </label>
         <p class="hint">How big a correction it makes after each mistake. Too big and it gets jumpy.</p>
         <label>Thinking layers <output id="layers-out"></output>
-          <input id="layers" class="restart" type="range" min="1" max="3" value="2">
+          <input id="layers" class="restart" type="range" min="1" max="8" value="2">
         </label>
         <label>Neurons in each layer <output id="neurons-out"></output>
           <input id="neurons" class="restart" type="range" min="1" max="64" value="8">
@@ -95,6 +100,7 @@
           <select id="activation" class="restart">
             <option value="tanh">Smooth (tanh)</option>
             <option value="relu">Angular (ReLU)</option>
+            <option value="sigmoid">S-shaped (sigmoid)</option>
           </select>
         </label>
         <label id="noise-control">Messiness of the dots <output id="noise-out"></output>
@@ -147,6 +153,44 @@
         </div>
       </div>
     </section>
+
+    <section class="card inside" aria-label="Inside the network">
+      <div class="bar">
+        <p id="inside-note" role="status"></p>
+        <label>Layer <select id="layer"></select></label>
+        <button id="slow-demo" type="button">Show why deep sigmoid networks learn slowly</button>
+      </div>
+      <div class="quad">
+        <figure><figcaption><b>The network.</b> <span id="net-caption">Thicker line, bigger number. Blue adds, orange subtracts.</span>
+          <label class="inline"><input id="show-grads" type="checkbox"> Show corrections (gradients)</label></figcaption>
+          <div class="fill"><canvas id="network"></canvas></div></figure>
+        <figure><figcaption><b>What each neuron reacts to</b> in the chosen layer. Same area as the main picture.</figcaption>
+          <div class="fill"><canvas id="neurons-map"></canvas></div></figure>
+        <figure><figcaption><b>How the layer rearranges the dots.</b> <span id="hidden-caption"></span></figcaption>
+          <div class="fill"><canvas id="hidden-space"></canvas></div></figure>
+        <figure><figcaption><b>Correction size per layer.</b> Small bars mean that layer barely learns.</figcaption>
+          <div class="fill"><canvas id="grad-bars"></canvas></div>
+          <figcaption>Spread of corrections in the chosen layer (tiny on the left, large on the right)</figcaption>
+          <div class="fill small"><canvas id="grad-hist"></canvas></div></figure>
+      </div>
+    </section>
+
+    <section class="card steps" aria-label="Backpropagation step by step">
+      <div class="bar">
+        <label>Example
+          <select id="graph-name">
+            <option value="sum">A small sum: (a × b + c)²</option>
+            <option value="neuron">One neuron making a guess</option>
+            <option value="chain">Four sigmoids in a row</option>
+          </select>
+        </label>
+        <button id="graph-play" class="primary" type="button">Play</button>
+        <button id="graph-next" type="button">Next step</button>
+        <button id="graph-restart" type="button">Restart</button>
+      </div>
+      <p id="graph-note" role="status"></p>
+      <div class="fill"><svg id="graph" role="img" aria-label="Computation graph"></svg></div>
+    </section>
   </main>
 
   <footer>
@@ -170,5 +214,6 @@
     <form method="dialog"><button class="primary">Got it</button></form>
   </dialog>
   <script src="/static/app.js"></script>
+  <script src="/static/inside.js"></script>
 </body>
 </html>
