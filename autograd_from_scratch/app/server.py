@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 
 from ..data import real
 from ..viz import xray
+from .lab import Lab, LabConfig
 from .real_session import RealSession
 from .session import Diverged, Session
 
@@ -81,7 +82,7 @@ class Point(BaseModel):
 def create_app():
     app = FastAPI(title="autograd-from-scratch playground")
     lock = threading.Lock()
-    state = {"session": Session(), "csv": None}
+    state = {"session": Session(), "csv": None, "lab": None}
     diverged = "Training diverged. Lower the learning rate and press Reset."
 
     def snapshot():
@@ -152,6 +153,27 @@ def create_app():
     @app.get("/api/graph/{name}")
     def graph(name: Literal["sum", "neuron", "chain"]):
         return xray.example_graph(name)
+
+    @app.post("/api/lab/reset")
+    def lab_reset(config: LabConfig):
+        with lock:
+            state["lab"] = Lab(config)
+            return state["lab"].snapshot()
+
+    @app.post("/api/lab/step")
+    def lab_step():
+        with lock:
+            if state["lab"] is None:
+                raise HTTPException(400, "Start the lab first.")
+            state["lab"].advance()
+            return state["lab"].snapshot()
+
+    @app.get("/api/lab/landscape")
+    def lab_landscape():
+        with lock:
+            if state["lab"] is None:
+                raise HTTPException(400, "Start the lab first.")
+            return state["lab"].landscapes()
 
     @app.get("/")
     def index():
