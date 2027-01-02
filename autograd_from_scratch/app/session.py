@@ -67,6 +67,10 @@ class Session:
     def advance(self):
         self.step()
 
+    def training_data(self):
+        """Inputs, labels and loss, for looking at gradients."""
+        return np.asarray(self.inputs, float), np.asarray(self.labels), tensor_bce
+
     def add_point(self, x, y, label):
         if len(self.labels) >= MAX_POINTS:
             raise ValueError(f"the playground holds at most {MAX_POINTS} points")
