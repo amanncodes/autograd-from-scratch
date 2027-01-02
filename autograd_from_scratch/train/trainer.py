@@ -54,7 +54,9 @@ def run_tensor_epoch(
     total = 0.0
     for start in range(0, len(order), batch_size):
         batch = order[start : start + batch_size]
+        model.training = True
         batch_loss = loss_fn(model(inputs[batch]), labels[batch])
+        model.training = False
         optimiser.zero_grad()
         batch_loss.backward()
         optimiser.step()
