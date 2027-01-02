@@ -5,7 +5,7 @@ import random
 
 from ..engine import Value
 
-ACTIVATIONS = ("tanh", "relu", "linear")
+ACTIVATIONS = ("tanh", "relu", "sigmoid", "linear")
 
 
 class Module:
