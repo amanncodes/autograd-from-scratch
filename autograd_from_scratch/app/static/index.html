@@ -17,6 +17,7 @@
       <button type="button" data-view="learn" aria-pressed="true">Watch it learn</button>
       <button type="button" data-view="inside" aria-pressed="false">Look inside</button>
       <button type="button" data-view="steps" aria-pressed="false">Step by step</button>
+      <button type="button" data-view="lab" aria-pressed="false">Compare and tune</button>
       <button id="help-open" type="button">How it works</button>
     </nav>
   </header>
@@ -191,6 +192,77 @@
       <p id="graph-note" role="status"></p>
       <div class="fill"><svg id="graph" role="img" aria-label="Computation graph"></svg></div>
     </section>
+
+    <section class="card lab" aria-label="Compare two networks">
+      <div class="bar">
+        <button id="lab-train" class="primary" type="button">Train both</button>
+        <button id="lab-reset" type="button">Start over</button>
+        <label>Dots <select id="lab-dataset"><option value="moons">Crescents</option><option value="circles">Rings</option><option value="xor">Corners</option></select></label>
+        <label>To learn from <input id="lab-points" type="number" min="12" max="200" value="40"></label>
+        <label>Messiness <input id="lab-noise" type="number" min="0" max="0.6" step="0.05" value="0.3"></label>
+        <label>Neurons <input id="lab-neurons" type="number" min="2" max="64" value="64"></label>
+        <label>Seed <input id="lab-seed" type="number" min="0" max="1000000" value="0"></label>
+      </div>
+      <p id="lab-note" role="status"></p>
+      <div class="lab-grid">
+        <div class="lab-settings">
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" data-tab="run-a" aria-selected="true">Network A</button>
+            <button type="button" role="tab" data-tab="run-b" aria-selected="false">Network B</button>
+          </div>
+        <div id="tab-run-a" class="tab run" data-run="a">
+          <label>How it takes steps (optimiser)
+            <select data-key="optimiser">
+              <option value="sgd">Plain steps (SGD)</option>
+              <option value="momentum">Rolling ball (Momentum)</option>
+              <option value="rmsprop">Self-sizing (RMSProp)</option>
+              <option value="adam" selected>Both together (Adam)</option>
+            </select>
+          </label>
+          <label>Learning speed <input data-key="lr" type="number" min="0.001" max="1" step="0.01" value="0.03"></label>
+          <label>Speed over time (schedule)
+            <select data-key="schedule">
+              <option value="constant">Stays the same</option>
+              <option value="step">Drops in steps</option>
+              <option value="cosine">Glides down (cosine)</option>
+            </select>
+          </label>
+          <label>Keep numbers small (weight decay) <input data-key="weight_decay" type="number" min="0" max="0.3" step="0.005" value="0"></label>
+          <label>Rest neurons at random (dropout) <input data-key="dropout" type="number" min="0" max="0.7" step="0.1" value="0"></label>
+          <label class="inline"><input data-key="early_stopping" type="checkbox"> Stop when unseen dots get worse</label>
+        </div>
+        <div id="tab-run-b" class="tab run" data-run="b" hidden>
+          <label>How it takes steps (optimiser)
+            <select data-key="optimiser">
+              <option value="sgd">Plain steps (SGD)</option>
+              <option value="momentum">Rolling ball (Momentum)</option>
+              <option value="rmsprop">Self-sizing (RMSProp)</option>
+              <option value="adam" selected>Both together (Adam)</option>
+            </select>
+          </label>
+          <label>Learning speed <input data-key="lr" type="number" min="0.001" max="1" step="0.01" value="0.03"></label>
+          <label>Speed over time (schedule)
+            <select data-key="schedule">
+              <option value="constant">Stays the same</option>
+              <option value="step">Drops in steps</option>
+              <option value="cosine">Glides down (cosine)</option>
+            </select>
+          </label>
+          <label>Keep numbers small (weight decay) <input data-key="weight_decay" type="number" min="0" max="0.3" step="0.005" value="0.01"></label>
+          <label>Rest neurons at random (dropout) <input data-key="dropout" type="number" min="0" max="0.7" step="0.1" value="0"></label>
+          <label class="inline"><input data-key="early_stopping" type="checkbox"> Stop when unseen dots get worse</label>
+        </div>
+        </div>
+        <figure><figcaption id="title-a">Network A</figcaption><div class="fill"><canvas id="map-a"></canvas></div>
+          <div class="fill small"><canvas id="curve-a"></canvas></div></figure>
+        <figure><figcaption id="title-b">Network B</figcaption><div class="fill"><canvas id="map-b"></canvas></div>
+          <div class="fill small"><canvas id="curve-b"></canvas></div></figure>
+        <figure><figcaption><b>The path downhill</b>
+            <select id="land-run" aria-label="Network shown"><option value="0">Network A</option><option value="1">Network B</option></select></figcaption>
+          <div class="fill"><canvas id="landscape"></canvas></div>
+          <figcaption id="land-note"></figcaption></figure>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -215,5 +287,6 @@
   </dialog>
   <script src="/static/app.js"></script>
   <script src="/static/inside.js"></script>
+  <script src="/static/lab.js"></script>
 </body>
 </html>
