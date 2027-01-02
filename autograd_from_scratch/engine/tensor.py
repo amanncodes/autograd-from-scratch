@@ -173,6 +173,10 @@ class Tensor:
     def log(self):
         return self._unary(np.log(self.data), lambda: 1.0 / self.data, "log")
 
+    def sigmoid(self):
+        s = np.exp(-np.logaddexp(0.0, -self.data))
+        return self._unary(s, lambda: s * (1.0 - s), "sigmoid")
+
     def softplus(self):
         """log(1 + e**x) without overflow. Its slope is sigmoid(x)."""
         return self._unary(
