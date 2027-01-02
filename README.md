@@ -5,7 +5,7 @@
 No PyTorch or TensorFlow inside. The maths is written by hand in Python and NumPy, and
 PyTorch is used only in the tests, to check that the answers are right.
 
-**Live demo:** [live demo](https://autograd-from-scratch.onrender.com)
+**Live demo:** https://autograd-from-scratch.onrender.com
 ![A network learning to separate two crescents](docs/learn.gif)
 
 ## Contents
