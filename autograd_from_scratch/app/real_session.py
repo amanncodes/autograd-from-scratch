@@ -92,6 +92,9 @@ class RealSession:
         self.step()
         self.epoch += 1
 
+    def training_data(self):
+        return (*self.parts["train"], softmax_cross_entropy)
+
     def _boundary(self, size=60):
         outputs = raw_outputs(copy_weights(self.model), grid_points(self.bounds, size))
         probs = probabilities(outputs)
