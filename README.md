@@ -1,7 +1,7 @@
 # autograd-from-scratch
 
 A small deep learning library written from scratch, built so you can see the
-gradients. This is **v7: optimisation lab**.
+gradients. This is **v8: CNN and SIREN**.
 
 ## What it does
 
@@ -112,6 +112,27 @@ so its score on them is a little optimistic.
 The loss landscape is a flat slice through hundreds of dimensions, along the two
 directions in which the weights moved the most. Read it as a sketch.
 
+## Pictures
+
+- **Read my digit** in the website reads a digit you draw with a CNN and an MLP,
+  and shows the CNN's filters and feature maps. The trained weights are included.
+- **Redraw a picture** trains a sine network (SIREN) and a ReLU network to
+  reproduce an image or a wiggly line.
+
+```bash
+python examples/mnist.py          # downloads MNIST and retrains both networks
+python examples/mnist.py --save   # also replaces the model the website uses
+python examples/siren.py          # compares sine and ReLU errors
+```
+
+With seed 0 and 5 epochs, the CNN (52,266 parameters) scored 99.11% on the MNIST
+test set and the MLP (50,890 parameters) 97.67%.
+
+MNIST is by Yann LeCun, Corinna Cortes and Christopher Burges. The model file
+holds 30 of its test images as examples.
+
+Convolution here uses stride 1 only, and pooling blocks do not overlap.
+
 ## Use
 
 ```python
@@ -147,5 +168,5 @@ each use.
 - [x] v5 Real datasets
 - [x] v6 Network X-ray
 - [x] v7 Optimisation lab
-- [ ] v8 CNN and SIREN
+- [x] v8 CNN and SIREN
 - [ ] v9 Shareable product
