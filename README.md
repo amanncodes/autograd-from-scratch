@@ -1,7 +1,7 @@
 # autograd-from-scratch
 
 A small deep learning library written from scratch, built so you can see the
-gradients. This is **v6: network X-ray**.
+gradients. This is **v7: optimisation lab**.
 
 ## What it does
 
@@ -99,6 +99,19 @@ and about 2 MB. The file goes only to the server on your computer.
   most 0.25 and each layer multiplies one in, so early layers get tiny
   gradients and learn slowly.
 
+## Compare and tune
+
+Two networks train on the same dots, side by side. Choose for each one the
+optimiser (SGD, Momentum, RMSProp, Adam), learning-rate schedule, weight decay,
+dropout and early stopping. The starting settings show overfitting: 40 training
+dots and a large network, with weight decay on network B only.
+
+The "new dots" are a validation set. Early stopping picks its round using them,
+so its score on them is a little optimistic.
+
+The loss landscape is a flat slice through hundreds of dimensions, along the two
+directions in which the weights moved the most. Read it as a sketch.
+
 ## Use
 
 ```python
@@ -133,6 +146,6 @@ each use.
 - [x] v4 Tensor engine
 - [x] v5 Real datasets
 - [x] v6 Network X-ray
-- [ ] v7 Optimisation lab
+- [x] v7 Optimisation lab
 - [ ] v8 CNN and SIREN
 - [ ] v9 Shareable product
