@@ -84,6 +84,7 @@ function send(path, body, mode) {
       }
       if (mode === "csv") showTargets(data.columns);
       else if (mode === "test") showTest(data);
+      else if (mode === "xray") showInside(data);
       else receive(data, mode);
     } catch (error) {
       setPlaying(false);
@@ -122,6 +123,7 @@ function receive(snapshot, mode) {
   $("time").value = frames.length - 1;
   if (!playing) setPlaying(false); // refresh the button's wording
   draw();
+  afterSnapshot();
 }
 
 function draw() {
@@ -401,6 +403,7 @@ $("boundary").onclick = (event) => {
   send("/api/point", { x, y, label }, "point");
 };
 
+let afterSnapshot = () => {}; // inside.js replaces this
 for (const tab of document.querySelectorAll("[role=tab]")) {
   tab.onclick = () => {
     for (const other of tab.parentElement.children) {
