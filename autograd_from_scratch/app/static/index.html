@@ -11,13 +11,15 @@
   <header>
     <div>
       <h1>Watch a neural network learn</h1>
-      <p>A small "brain", written from scratch in Python, practises telling coloured dots apart. Press <b>Start learning</b> and watch the background change as it gets better.</p>
+      <p>A small "brain", written from scratch in Python. Pick a tab to watch it learn, look inside it or try it out.</p>
     </div>
     <nav aria-label="Views">
       <button type="button" data-view="learn" aria-pressed="true">Watch it learn</button>
       <button type="button" data-view="inside" aria-pressed="false">Look inside</button>
       <button type="button" data-view="steps" aria-pressed="false">Step by step</button>
       <button type="button" data-view="lab" aria-pressed="false">Compare and tune</button>
+      <button type="button" data-view="digits" aria-pressed="false">Read my digit</button>
+      <button type="button" data-view="redraw" aria-pressed="false">Redraw a picture</button>
       <button id="help-open" type="button">How it works</button>
     </nav>
   </header>
@@ -263,6 +265,53 @@
           <figcaption id="land-note"></figcaption></figure>
       </div>
     </section>
+
+    <section class="card digits" aria-label="Handwritten digit reader">
+      <p class="note" id="digit-note" role="status">Draw one digit from 0 to 9 in the box. Two networks, trained on 60,000 handwritten digits, will guess it.</p>
+      <div class="digit-grid">
+        <div class="pad">
+          <div class="fill"><canvas id="pad" width="280" height="280" aria-label="Draw a digit here"></canvas></div>
+          <div class="row"><button id="pad-clear" type="button">Clear</button><button id="pad-sample" type="button">Try an example</button></div>
+          <p class="hint">What the networks receive, shrunk to 28×28 and centred:</p>
+          <canvas id="seen" width="84" height="84" aria-label="The drawing as the network sees it"></canvas>
+        </div>
+        <div class="guesses">
+          <h3 id="cnn-title">CNN (looks at small patches)</h3>
+          <div class="fill"><canvas id="cnn-bars"></canvas></div>
+          <h3 id="mlp-title">MLP (looks at loose pixels)</h3>
+          <div class="fill"><canvas id="mlp-bars"></canvas></div>
+        </div>
+        <div class="maps">
+          <h3>Filters the CNN learned</h3>
+          <div class="fill small"><canvas id="filters"></canvas></div>
+          <h3>What each filter found in your digit</h3>
+          <div class="fill"><canvas id="maps1"></canvas></div>
+          <h3>Second layer: combinations of those</h3>
+          <div class="fill"><canvas id="maps2"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card redraw" aria-label="Networks redrawing a picture">
+      <div class="bar">
+        <button id="siren-play" class="primary" type="button">Start drawing</button>
+        <button id="siren-reset" type="button">Start over</button>
+        <label>What to redraw
+          <select id="siren-target">
+            <option value="face">A face</option><option value="rings">Ripples</option>
+            <option value="checks">Checkerboard</option><option value="curve">A wiggly line</option>
+            <option value="custom">My own picture</option>
+          </select>
+        </label>
+        <label id="siren-file-label" hidden>Image <input id="siren-file" type="file" accept="image/*"></label>
+      </div>
+      <p class="note" id="siren-note" role="status">Each network is only told positions and must work out the brightness there. One uses ReLU, the other sine waves (SIREN).</p>
+      <div class="three">
+        <figure><figcaption><b>Target</b></figcaption><div class="fill"><canvas id="siren-target-view"></canvas></div></figure>
+        <figure><figcaption id="siren-title"><b>Sine network (SIREN)</b></figcaption><div class="fill"><canvas id="siren-view"></canvas></div></figure>
+        <figure><figcaption id="relu-title"><b>ReLU network</b></figcaption><div class="fill"><canvas id="relu-view"></canvas></div></figure>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -288,5 +337,6 @@
   <script src="/static/app.js"></script>
   <script src="/static/inside.js"></script>
   <script src="/static/lab.js"></script>
+  <script src="/static/pictures.js"></script>
 </body>
 </html>
