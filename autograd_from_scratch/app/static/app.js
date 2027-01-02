@@ -7,6 +7,16 @@ const COLORS = [
   [120, 83, 58], [219, 39, 119], [82, 82, 91], [161, 161, 0], [8, 145, 178],
 ];
 const TOY = ["moons", "circles", "xor"];
+const HINTS = {
+  moons: "Two curved groups of dots that hook into each other.",
+  circles: "One colour sits inside a ring of the other.",
+  xor: "Opposite corners share a colour, so one straight line cannot split them.",
+  iris: "Tell three kinds of iris flower apart from petal and sepal sizes.",
+  wine: "Tell which of three grape growers made a wine, from its chemistry.",
+  breast_cancer: "Sort tumour measurements into malignant or benign. A demo, not a diagnosis.",
+  digits: "Read tiny 8x8 pictures of the digits 0 to 9.",
+  csv: "Upload a table and pick the column it should learn to predict.",
+};
 const MAX_FRAMES = 1000;
 
 let frames = []; // one snapshot per epoch, used by the time slider
@@ -38,6 +48,20 @@ function config() {
 function showValues() {
   $("lr-out").value = learningRate();
   for (const id of ["layers", "neurons", "noise"]) $(id + "-out").value = $(id).value;
+}
+
+// Says in everyday words what the network is doing right now.
+function describe(frame, index) {
+  if (index < frames.length - 1) {
+    return `Looking back at round ${frame.epoch}. Press Continue to carry on from the latest round.`;
+  }
+  if (frame.epoch === 0) {
+    return "It has not learned anything yet, so it is only guessing. Press Start learning.";
+  }
+  const score = frame.accuracy;
+  const what = info.kind === "real" ? "examples it did not learn from" : "dots";
+  const level = score >= 0.97 ? "It has got the hang of it" : score >= 0.85 ? "It is doing well" : score >= 0.65 ? "It is getting there" : "It is still struggling";
+  return `${level}: ${Math.round(score * 100)}% of ${what} are right after ${frame.epoch} round${frame.epoch === 1 ? "" : "s"}.`;
 }
 
 function status(text, isError = false) {
@@ -86,14 +110,17 @@ function receive(snapshot, mode) {
   };
   info = snapshot;
   $("test-result").textContent = ""; // it belonged to older weights
+  if (mode !== "reset") info.classes = info.classes.map(className);
   if (mode === "reset") {
     frames = [frame];
+    setPlaying(false);
     describeRun();
   } else if (mode === "point") frames[frames.length - 1] = frame;
   else frames.push(frame);
   if (frames.length > MAX_FRAMES) frames.shift();
   $("time").max = frames.length - 1;
   $("time").value = frames.length - 1;
+  if (!playing) setPlaying(false); // refresh the button's wording
   draw();
 }
 
@@ -103,13 +130,28 @@ function draw() {
   if (!frame) return;
   const real = info.kind === "real";
   if (frame.grid) drawBoundary(frame);
-  const train = frames.map((f) => f.loss);
-  const series = real ? [train, frames.map((f) => f.valLoss)] : [train];
-  const top = Math.max(...series.map((line) => Math.max(...line)));
-  drawCurve($("loss"), real ? "Loss (blue train, orange validation)" : "Loss", series, top, index);
-  drawCurve($("accuracy"), real ? "Validation accuracy" : "Accuracy", [frames.map((f) => f.accuracy)], 1, index);
+  $("stat-epoch").textContent = frame.epoch;
+  $("stat-accuracy").textContent = `${(frame.accuracy * 100).toFixed(1)}%`;
+  $("stat-loss").textContent = frame.loss.toFixed(3);
+  $("stat-size").textContent = frame.parameters;
+  drawCharts();
   drawMatrix($("matrix"), frame);
-  status(`Epoch ${frame.epoch} · loss ${frame.loss.toFixed(3)} · ${real ? "validation " : ""}accuracy ${(frame.accuracy * 100).toFixed(1)}% · ${frame.parameters} parameters`);
+  status(describe(frame, index));
+}
+
+function drawCharts() {
+  const index = Number($("time").value);
+  if (!frames[index]) return;
+  const real = info.kind === "real";
+  // The zoomed window ends at the round being looked at.
+  const from = $("recent").checked ? Math.max(0, index - 49) : 0;
+  const shown = $("recent").checked ? frames.slice(from, index + 1) : frames;
+  const series = [shown.map((f) => f.loss)];
+  if (real) series.push(shown.map((f) => f.valLoss));
+  const top = Math.max(...series.map((line) => Math.max(...line)));
+  const marker = index - from;
+  drawCurve($("loss"), real ? "Mistake score (orange: unseen)" : "Mistake score (lower is better)", series, top, marker);
+  drawCurve($("accuracy"), "Correct answers (higher is better)", [shown.map((f) => f.accuracy)], 1, marker);
 }
 
 function drawBoundary(frame) {
@@ -122,7 +164,8 @@ function drawBoundary(frame) {
   frame.grid.class.forEach((row, j) => {
     row.forEach((label, i) => {
       const strength = 0.08 + 0.5 * frame.grid.sure[j][i];
-      const [r, g, b] = COLORS[label].map((c) => Math.round(255 + (c - 255) * strength));
+      const paper = [253, 249, 234]; // same as the card behind
+      const [r, g, b] = COLORS[label].map((c, k) => Math.round(paper[k] + (c - paper[k]) * strength));
       ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
       ctx.fillRect(Math.floor(i * cell), Math.floor(canvas.height - (j + 1) * cell), Math.ceil(cell) + 1, Math.ceil(cell) + 1);
     });
@@ -152,34 +195,44 @@ function element(tag, text, className = "") {
 function drawMatrix(table, frame) {
   const percent = (v) => (v === null ? "-" : `${Math.round(v * 100)}%`);
   const head = document.createElement("tr");
-  head.append(element("th", "true \\ predicted"));
-  info.classes.forEach((name) => head.append(element("th", name)));
-  head.append(element("th", "recall"));
+  head.append(element("th", "real \u2193"));
+  info.classes.forEach((name) => {
+    const cell = element("th", name);
+    cell.title = name;
+    head.append(cell);
+  });
+  head.append(element("th", "found"));
   const rows = frame.matrix.map((counts, i) => {
     const row = document.createElement("tr");
-    row.append(element("th", info.classes[i]));
+    const name = element("th", info.classes[i]);
+    name.title = info.classes[i];
+    row.append(name);
     counts.forEach((n, j) => row.append(element("td", n, n ? (i === j ? "hit" : "miss") : "")));
     row.append(element("td", percent(frame.recall[i])));
     return row;
   });
   const foot = document.createElement("tr");
-  foot.append(element("th", "precision"));
+  foot.append(element("th", "trust"));
   frame.precision.forEach((v) => foot.append(element("td", percent(v))));
   table.replaceChildren(head, ...rows, foot);
 }
 
+// Toy data is described by colour; real data has its own names.
+const className = (name, i) => (info.kind === "real" ? name : ["Blue", "Orange"][i]);
+
 // Parts of the page that change only when a new run starts.
 function describeRun() {
   const real = info.kind === "real";
+  info.classes = info.classes.map(className);
   $("plot").hidden = !info.grid;
+  $("no-plot").hidden = Boolean(info.grid);
   $("test-controls").hidden = !real;
   $("point-controls").hidden = real;
-  $("scores-title").textContent = real ? "Confusion matrix (validation rows)" : "Confusion matrix";
   const notes = real ? info.notes : [];
   $("split").textContent = real
-    ? [`${info.split.train} train, ${info.split.val} validation, ${info.split.test} test rows`, ...notes].join(". ")
+    ? [`Counted on ${info.split.val} examples it does not learn from (${info.split.train} for learning, ${info.split.test} kept for the final exam)`, ...notes].join(". ")
     : "";
-  $("axes").textContent = info.axes ? `Across: ${info.axes[0]}. Up: ${info.axes[1]}.` + (real ? " Dark rings are validation rows." : "") : "";
+  $("axes").textContent = real && info.axes ? `Across: ${info.axes[0]}. Up: ${info.axes[1]}. Dark ring: not learned from.` : "";
   $("legend").replaceChildren(...info.classes.map((name, i) => {
     const item = element("span", "");
     const dot = element("i", "", "dot");
@@ -191,6 +244,7 @@ function describeRun() {
     fill($("x_feature"), info.features, 0);
     fill($("y_feature"), info.features, Math.min(1, info.features.length - 1));
   }
+  fitBoard();
 }
 
 function fill(select, names, chosen) {
@@ -204,6 +258,7 @@ function fill(select, names, chosen) {
 
 function showControls() {
   const name = $("dataset").value;
+  $("dataset-hint").textContent = HINTS[name];
   const toy = TOY.includes(name);
   $("noise-control").hidden = !toy;
   $("view-controls").hidden = toy;
@@ -218,26 +273,33 @@ function showTargets(columns) {
 }
 
 function showTest(score) {
-  $("test-result").textContent = `Test accuracy ${(score.accuracy * 100).toFixed(1)}% on ${score.rows} rows. Use this as a final check, not for choosing settings.`;
+  $("test-result").textContent = `Final exam: ${(score.accuracy * 100).toFixed(1)}% right on ${score.rows} examples it has never been checked on. Take it once, after you have settled on the settings.`;
 }
 
 function drawCurve(canvas, title, series, top, marker) {
-  const values = series[0];
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  if (!width || !height) return; // its tab is closed
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = width * ratio;
+  canvas.height = height * ratio;
   const ctx = canvas.getContext("2d");
-  const left = 40, right = canvas.width - 12, high = 30, low = canvas.height - 20;
+  ctx.scale(ratio, ratio);
+
+  const values = series[0];
+  const left = 36, right = width - 8, high = 24, low = height - 8;
   const ceiling = top > 0 ? top : 1;
   const x = (i) => left + (values.length > 1 ? (i / (values.length - 1)) * (right - left) : 0);
   const y = (v) => low - (v / ceiling) * (low - high);
 
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "#1d2430";
-  ctx.font = "13px system-ui, sans-serif";
-  ctx.fillText(title, left, 18);
-  ctx.fillStyle = "#6b7382";
-  ctx.fillText(ceiling.toFixed(2), 6, high + 4);
-  ctx.fillText("0", 26, low + 4);
+  ctx.fillStyle = "#2e2819";
+  ctx.font = "600 12px system-ui, sans-serif";
+  ctx.fillText(title, left, 14);
+  ctx.fillStyle = "#6b6046";
+  ctx.font = "11px system-ui, sans-serif";
+  ctx.fillText(ceiling.toFixed(2), 4, high + 8);
+  ctx.fillText("0", 22, low + 2);
 
-  ctx.strokeStyle = "#dde0e6";
+  ctx.strokeStyle = "#e3d6ae";
   ctx.lineWidth = 1;
   ctx.strokeRect(left, high, right - left, low - high);
 
@@ -249,15 +311,24 @@ function drawCurve(canvas, title, series, top, marker) {
     ctx.stroke();
   });
 
-  ctx.fillStyle = "#ea580c";
+  ctx.fillStyle = "#8a5a0b";
   ctx.beginPath();
   ctx.arc(x(marker), y(values[marker]), 4, 0, 2 * Math.PI);
   ctx.fill();
 }
 
+// Keep the picture square and as large as its space allows.
+function fitBoard() {
+  const box = $("boundary").parentElement;
+  const side = Math.floor(Math.min(box.clientWidth, box.clientHeight));
+  if (side <= 0) return;
+  $("boundary").style.width = $("boundary").style.height = `${side}px`;
+}
+
 function setPlaying(value) {
   playing = value;
-  $("play").textContent = value ? "Pause" : "Play";
+  const started = frames.length > 0 && frames[frames.length - 1].epoch > 0;
+  $("play").textContent = value ? "Pause" : started ? "Continue" : "Start learning";
 }
 
 async function playLoop() {
@@ -329,6 +400,26 @@ $("boundary").onclick = (event) => {
   const label = Number(document.querySelector("input[name=label]:checked").value);
   send("/api/point", { x, y, label }, "point");
 };
+
+for (const tab of document.querySelectorAll("[role=tab]")) {
+  tab.onclick = () => {
+    for (const other of tab.parentElement.children) {
+      const chosen = other === tab;
+      other.setAttribute("aria-selected", chosen);
+      $(`tab-${other.dataset.tab}`).hidden = !chosen;
+    }
+    drawCharts(); // a chart has no size while its tab is closed
+  };
+}
+$("recent").onchange = drawCharts;
+$("help-open").onclick = () => $("help").showModal();
+$("avatar").onerror = () => ($("avatar").hidden = true);
+const resized = new ResizeObserver(() => {
+  fitBoard();
+  drawCharts();
+});
+resized.observe($("boundary").parentElement);
+resized.observe($("loss").parentElement);
 
 showValues();
 reset();
