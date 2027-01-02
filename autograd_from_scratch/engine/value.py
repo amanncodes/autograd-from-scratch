@@ -153,6 +153,18 @@ class Value:
         out._backward = _backward
         return out
 
+    def sigmoid(self):
+        x = self.data
+        tail = math.exp(-abs(x))
+        s = 1.0 / (1.0 + tail) if x >= 0 else tail / (1.0 + tail)
+        out = Value(s, (self,), "sigmoid")
+
+        def _backward():
+            self.grad += s * (1.0 - s) * out.grad
+
+        out._backward = _backward
+        return out
+
     def softplus(self):
         """log(1 + e**x), computed without overflow. Its slope is sigmoid(x)."""
         x = self.data
