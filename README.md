@@ -69,46 +69,15 @@ Everything else (layers, losses, optimisers, convolutions, the website) sits on 
 
 ## How it fits together
 
-```mermaid
-flowchart TD
-    subgraph core["The library"]
-        E["engine<br/>Value and Tensor"] --> N["nn<br/>layers, losses, optimisers, CNN, SIREN"]
-        N --> T["train<br/>mini-batches, schedules, early stopping"]
-        D["data<br/>toy sets, real sets, CSV, MNIST"] --> T
-        T --> V["viz<br/>boundary, x-ray, landscape"]
-    end
-    subgraph web["The website"]
-        S["FastAPI server<br/>one workspace per visitor"]
-        J["Browser<br/>plain JavaScript and canvas"]
-        J <-->|JSON| S
-    end
-    V --> S
-```
+![How the library and the website fit together](docs/diagrams/architecture.svg)
 
 ### One training step
 
-```mermaid
-flowchart LR
-    B["Take a batch"] --> F["Forward pass<br/>make guesses"]
-    F --> L["Loss<br/>how wrong?"]
-    L --> Z["Reset gradients"]
-    Z --> P["Backward pass<br/>who is to blame?"]
-    P --> U["Optimiser<br/>nudge the weights"]
-    U --> B
-```
+![One training step](docs/diagrams/training-step.svg)
 
 ### What `backward()` does
 
-```mermaid
-flowchart TD
-    A["Start at the output"] --> B["Sort the graph so every node<br/>comes after its inputs"]
-    B --> C["Set the output gradient to 1"]
-    C --> D["Take the next node, last first"]
-    D --> E["Add its share of gradient to each input"]
-    E --> F{"Nodes left?"}
-    F -->|yes| D
-    F -->|no| G["Every node has its gradient"]
-```
+![What backward() does](docs/diagrams/backward.svg)
 
 The sort uses a loop and a stack, so deep graphs cannot hit Python's recursion limit.
 
@@ -116,17 +85,7 @@ The sort uses a loop and a stack, so deep graphs cannot hit Python's recursion l
 
 For `L = (a×b + c)²` with `a = 2`, `b = 3`, `c = 1`. Each box shows value and gradient.
 
-```mermaid
-flowchart LR
-    a["a = 2<br/>grad 42"] --> m(("×"))
-    b["b = 3<br/>grad 28"] --> m
-    m --> d["d = 6<br/>grad 14"]
-    d --> p(("+"))
-    c["c = 1<br/>grad 14"] --> p
-    p --> e["e = 7<br/>grad 14"]
-    e --> s(("square"))
-    s --> L["L = 49<br/>grad 1"]
-```
+![Forward and backward pass through a small graph](docs/diagrams/graph.svg)
 
 ## The maths
 
@@ -383,7 +342,7 @@ autograd_from_scratch/
   app/      FastAPI server, web page, trained digit models
 examples/   runnable scripts
 tests/      gradient checks and end-to-end tests
-docs/       demo GIFs
+docs/       demo GIFs and diagrams
 ```
 
 ## Limits
