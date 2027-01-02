@@ -31,6 +31,8 @@ def raw_outputs(layers, inputs):
             values = np.tanh(values)
         elif activation == "relu":
             values = np.maximum(values, 0.0)
+        elif activation == "sigmoid":
+            values = sigmoid(values)
     return values
 
 
