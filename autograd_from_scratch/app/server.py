@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from ..data import real
+from ..viz import xray
 from .real_session import RealSession
 from .session import Diverged, Session
 
@@ -38,11 +39,15 @@ class Config(Rates):
     x_feature: int = Field(0, ge=0, lt=real.MAX_COLUMNS)
     y_feature: int = Field(1, ge=0, lt=real.MAX_COLUMNS)
     target: Optional[str] = None
-    layers: int = Field(2, ge=1, le=3)
+    layers: int = Field(2, ge=1, le=8)
     neurons: int = Field(8, ge=1, le=64)
-    activation: Literal["tanh", "relu"] = "tanh"
+    activation: Literal["tanh", "relu", "sigmoid"] = "tanh"
     noise: float = Field(0.1, ge=0, le=0.5)
     seed: int = Field(0, ge=0, le=1_000_000)
+
+
+class Look(BaseModel):
+    layer: int = Field(0, ge=0, le=8)
 
 
 class Upload(BaseModel):
@@ -136,6 +141,17 @@ def create_app():
                 return session.test_score()
             except Diverged:
                 raise HTTPException(409, diverged) from None
+
+    @app.post("/api/xray")
+    def look(request: Look):
+        with lock:
+            if state["session"].diverged:
+                raise HTTPException(409, diverged)
+            return xray.inspect(state["session"], request.layer)
+
+    @app.get("/api/graph/{name}")
+    def graph(name: Literal["sum", "neuron", "chain"]):
+        return xray.example_graph(name)
 
     @app.get("/")
     def index():
