@@ -78,11 +78,19 @@ dialog li { margin-bottom: 6px; }
 
 nav { display: flex; gap: 6px; }
 nav button[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
-main[data-view=learn] > .inside, main[data-view=learn] > .steps { display: none; }
+main[data-view=learn] > .inside, main[data-view=learn] > .steps, main[data-view=learn] > .lab { display: none; }
+main[data-view=inside] > .lab, main[data-view=lab] > :not(.lab) { display: none; }
 main[data-view=inside] > .stage, main[data-view=inside] > .results, main[data-view=inside] > .steps { display: none; }
 main[data-view=steps] > :not(.steps) { display: none; }
 .inside { grid-column: 2 / -1; }
-.steps { grid-column: 1 / -1; }
+.steps, .lab { grid-column: 1 / -1; }
+.bar input[type=number] { display: inline; width: 72px; margin: 0; }
+#lab-note { margin: 8px 0; padding: 6px 10px; border-radius: 8px; background: var(--accent-soft); }
+.lab-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 12px; }
+.lab-grid figure { font-size: 12px; min-width: 0; }
+.lab-settings { display: flex; flex-direction: column; min-height: 0; }
+.lab-settings .tabs { margin-top: 0; }
+.lab-settings input[type=number] { padding: 1px 5px; }
 .bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .bar label { margin: 0; display: flex; align-items: center; gap: 6px; }
 .bar label select { width: auto; margin: 0; }
@@ -107,6 +115,8 @@ main[data-view=steps] > :not(.steps) { display: none; }
   .controls .hint { display: none; }
   .tabs { margin: 6px 0 4px; }
   .stats b { font-size: 16px; display: inline; margin-right: 5px; }
+  .lab-settings label { font-size: 12px; margin-top: 3px; }
+  #lab-note { margin: 5px 0; }
   #tab-mistakes .hint { font-size: 11px; line-height: 1.2; }
   th, td { padding: 0 1px; }
   .table-wrap { margin: 3px 0; }
@@ -117,7 +127,8 @@ main[data-view=steps] > :not(.steps) { display: none; }
 @media (max-width: 900px) {
   body { height: auto; overflow: auto; }
   main { grid-template-columns: minmax(0, 1fr); }
-  .inside, .steps { grid-column: auto; }
+  .inside, .steps, .lab { grid-column: auto; }
+  .lab-grid { display: block; }
   header { flex-wrap: wrap; }
   nav { flex-wrap: wrap; }
   .quad { display: block; }
