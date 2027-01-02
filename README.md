@@ -1,7 +1,7 @@
 # autograd-from-scratch
 
 A small deep learning library written from scratch, built so you can see the
-gradients. This is **v5: real datasets**.
+gradients. This is **v6: network X-ray**.
 
 ## What it does
 
@@ -90,6 +90,15 @@ A CSV needs a header row, numeric feature columns and a target column with 2 to
 10 classes. Text feature columns are left out. Limits: 5,000 rows, 100 columns
 and about 2 MB. The file goes only to the server on your computer.
 
+## Look inside
+
+- **Look inside** shows the network diagram, each neuron's response, how a layer
+  rearranges the data, and how large the gradients are in every layer.
+- **Step by step** animates the forward and backward passes on small graphs.
+- The sigmoid button builds a six-layer sigmoid network. A sigmoid's slope is at
+  most 0.25 and each layer multiplies one in, so early layers get tiny
+  gradients and learn slowly.
+
 ## Use
 
 ```python
@@ -123,7 +132,7 @@ each use.
 - [x] v3 Live playground
 - [x] v4 Tensor engine
 - [x] v5 Real datasets
-- [ ] v6 Network X-ray
+- [x] v6 Network X-ray
 - [ ] v7 Optimisation lab
 - [ ] v8 CNN and SIREN
 - [ ] v9 Shareable product
